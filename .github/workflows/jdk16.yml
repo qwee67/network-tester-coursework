@@ -1,0 +1,30 @@
+name: JDK 16 build
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 16
+      - name: Extract project
+        run: unzip -q network-tester-source.zip -d project
+      - name: Verify JDK and build
+        working-directory: project
+        run: |
+          chmod +x gradlew
+          java -version
+          ./gradlew --version
+          ./gradlew clean test jar javadoc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-results
+          path: |
+            project/build/reports
+            project/build/libs
+          if-no-files-found: warn
