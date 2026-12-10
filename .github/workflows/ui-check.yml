@@ -19,7 +19,7 @@ jobs:
           chmod +x project/gradlew
           cd project
           ./gradlew jar
-      - name: Open application and capture window
+      - name: Exercise application window
         run: |
           mkdir -p captures
           Xvfb :99 -screen 0 1280x900x24 >/tmp/xvfb.log 2>&1 &
@@ -32,7 +32,15 @@ jobs:
           WINDOW_ID=$(xdotool search --onlyvisible --name 'Генератор' | head -n 1)
           test -n "$WINDOW_ID"
           xdotool mousemove 1200 800
-          import -window "$WINDOW_ID" captures/window.png
+          import -window "$WINDOW_ID" captures/01-server-before.png
+          xdotool mousemove --window "$WINDOW_ID" 70 88 click 1
+          sleep 2
+          xdotool mousemove 1200 800
+          import -window "$WINDOW_ID" captures/02-server-started.png
+          xdotool mousemove --window "$WINDOW_ID" 99 16 click 1
+          sleep 2
+          xdotool mousemove 1200 800
+          import -window "$WINDOW_ID" captures/03-client.png
           kill $APP_PID
       - uses: actions/upload-artifact@v4
         if: always()
