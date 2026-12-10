@@ -38,9 +38,26 @@ jobs:
           xdotool mousemove 1200 800
           import -window "$WINDOW_ID" captures/02-server-started.png
           xdotool mousemove --window "$WINDOW_ID" 99 16 click 1
+          sleep 1
+          xdotool mousemove --window "$WINDOW_ID" 300 151 click 1 key ctrl+a type 5
+          xdotool mousemove 1200 800
+          import -window "$WINDOW_ID" captures/03-client-setup.png
+          xdotool mousemove --window "$WINDOW_ID" 70 217 click 1
+          sleep 3
+          xdotool mousemove 1200 800
+          import -window "$WINDOW_ID" captures/04-client-sent.png
+          xdotool mousemove --window "$WINDOW_ID" 33 16 click 1
+          sleep 1
+          xdotool mousemove 1200 800
+          import -window "$WINDOW_ID" captures/05-server-received.png
+          xdotool mousemove --window "$WINDOW_ID" 99 16 click 1
+          xdotool mousemove --window "$WINDOW_ID" 300 119 click 1 key ctrl+a type 5
+          xdotool mousemove --window "$WINDOW_ID" 70 217 click 1
           sleep 2
           xdotool mousemove 1200 800
-          import -window "$WINDOW_ID" captures/03-client.png
+          import -window root captures/06-error.png
+          grep 'Итог отправки' captures/application.log
+          grep 'Ошибка ввода' captures/application.log
           kill $APP_PID
       - uses: actions/upload-artifact@v4
         if: always()
