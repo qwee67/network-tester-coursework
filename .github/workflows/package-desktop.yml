@@ -31,7 +31,7 @@ jobs:
       - name: Create app image
         shell: bash
         run: |
-          jpackage --type app-image --input packaging/input --dest packaging/image --name NetworkTester --app-version 1.0.0 --main-jar app.jar --main-class Launcher --add-modules java.desktop,java.logging,java.naming,java.xml,jdk.unsupported,java.management,java.net.http,java.sql,jdk.crypto.ec,java.instrument
+          jpackage --type app-image --input packaging/input --dest packaging/image --name NetworkTester --app-version 1.1.0 --main-jar app.jar --main-class Launcher --add-modules java.desktop,java.logging,java.naming,java.xml,jdk.unsupported,java.management,java.net.http,java.sql,jdk.crypto.ec,java.instrument
       - name: Smoke test app on Windows
         if: runner.os == 'Windows'
         shell: pwsh
@@ -53,13 +53,13 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          jpackage --type exe --name NetworkTester --app-image packaging/image/NetworkTester --dest packaging/dist --app-version 1.0.0 --win-dir-chooser
+          jpackage --type exe --name NetworkTester --app-image packaging/image/NetworkTester --dest packaging/dist --app-version 1.1.0 --win-dir-chooser
           test -n "$(ls packaging/dist/*.exe)"
       - name: Create DMG
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          jpackage --type dmg --name NetworkTester --app-image packaging/image/NetworkTester.app --dest packaging/dist --app-version 1.0.0
+          jpackage --type dmg --name NetworkTester --app-image packaging/image/NetworkTester.app --dest packaging/dist --app-version 1.1.0
           test -n "$(ls packaging/dist/*.dmg)"
           hdiutil verify packaging/dist/*.dmg
       - uses: actions/upload-artifact@v4
@@ -83,4 +83,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -lh release-assets
-          gh release create v1.0.0 release-assets/*.exe release-assets/*.dmg --target "$GITHUB_SHA" --title "v1.0.0" --notes "Windows x64 EXE, macOS Intel DMG and source code. Built with JDK 16. Installers are unsigned."
+          gh release create v1.1.0 release-assets/*.exe release-assets/*.dmg --target "$GITHUB_SHA" --title "v1.1.0" --notes "Windows x64 EXE, macOS Intel DMG and source code. Built with JDK 16. Installers are unsigned."
