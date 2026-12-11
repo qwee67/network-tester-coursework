@@ -9,12 +9,23 @@ import java.util.concurrent.locks.LockSupport;
  
 /** Отправляет UDP-датаграммы заданного размера с указанной частотой. */
 public class Client {
+    /** Признак выполнения операции. */
     private volatile boolean running = true;
+    /** Признак остановки пользователем. */
     private volatile boolean stopped;
+    /** Сокет активной операции. */
     private volatile DatagramSocket socket;
+    /** Рабочий поток передачи. */
     private volatile Thread thread;
  
-    /** Отправляет пакеты и передаёт сведения о выполнении обработчику журнала. */
+    /** Отправляет пакеты и передаёт сведения о выполнении обработчику журнала.
+     * @param host адрес сервера
+     * @param port порт назначения
+     * @param size размер пакета в байтах
+     * @param count количество пакетов
+     * @param frequency частота отправки
+     * @param log обработчик сообщений
+     * @throws IOException при ошибке сети */
     public void send(String host, int port, int size, int count, int frequency,
                      Consumer<String> log) throws IOException {
         if (host == null || host.isBlank()) throw new IllegalArgumentException("Укажите адрес сервера.");
@@ -61,7 +72,8 @@ public class Client {
         }
     }
  
-    /** Возвращает признак остановки отправки пользователем. */
+    /** Возвращает признак остановки отправки пользователем.
+     * @return true, если пользователь остановил отправку */
     public boolean isStopped() {
         return stopped;
     }

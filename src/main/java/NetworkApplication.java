@@ -21,21 +21,37 @@ import org.apache.logging.log4j.Logger;
 
 /** Окно для запуска UDP-сервера и отправки тестовых датаграмм. */
 public final class NetworkApplication extends Application {
+    /** Журнал приложения. */
     private static final Logger LOG = LogManager.getLogger(NetworkApplication.class);
+    /** Порт приёмника. */
     private final TextField serverPort = new TextField("5000");
+    /** Адрес получателя. */
     private final TextField host = new TextField("127.0.0.1");
+    /** Порт назначения. */
     private final TextField clientPort = new TextField("5000");
+    /** Размер тестового пакета. */
     private final TextField size = new TextField("256");
+    /** Количество тестовых пакетов. */
     private final TextField count = new TextField("100");
+    /** Частота передачи. */
     private final TextField frequency = new TextField("10");
+    /** Сообщения приёмника. */
     private final TextArea serverLog = area();
+    /** Сообщения отправителя. */
     private final TextArea clientLog = area();
+    /** Команда запуска приёмника. */
     private final Button startServer = new Button("Запустить сервер");
+    /** Команда остановки приёмника. */
     private final Button stopServer = new Button("Остановить сервер");
+    /** Команда запуска отправки. */
     private final Button startClient = new Button("Начать отправку");
+    /** Команда остановки отправки. */
     private final Button stopClient = new Button("Остановить отправку");
+    /** Текущий приёмник. */
     private Server server;
+    /** Текущий отправитель. */
     private Client client;
+    /** Главное окно. */
     private Stage stage;
 
     /** Создаёт окно с вкладками приёмника и отправителя. */
@@ -50,7 +66,8 @@ public final class NetworkApplication extends Application {
         LOG.info("Приложение запущено");
     }
 
-    /** Создаёт область журнала, недоступную для редактирования. */
+    /** Создаёт область журнала, недоступную для редактирования.
+     * @return поле просмотра сообщений */
     private static TextArea area() {
         TextArea result = new TextArea();
         result.setEditable(false);
@@ -59,14 +76,18 @@ public final class NetworkApplication extends Application {
         return result;
     }
 
-    /** Формирует вкладку без кнопки закрытия. */
+    /** Формирует вкладку без кнопки закрытия.
+     * @param title название вкладки
+     * @param panel её содержимое
+     * @return настроенная вкладка */
     private static Tab tab(String title, VBox panel) {
         Tab tab = new Tab(title, panel);
         tab.setClosable(false);
         return tab;
     }
 
-    /** Готовит элементы настройки и управления сервером. */
+    /** Готовит элементы настройки и управления сервером.
+     * @return панель приёмника */
     private VBox serverPanel() {
         GridPane fields = fields();
         addField(fields, 0, "Порт:", serverPort);
@@ -76,7 +97,8 @@ public final class NetworkApplication extends Application {
         return panel(fields, new HBox(8, startServer, stopServer), serverLog);
     }
 
-    /** Готовит элементы настройки и управления клиентом. */
+    /** Готовит элементы настройки и управления клиентом.
+     * @return панель отправителя */
     private VBox clientPanel() {
         GridPane fields = fields();
         addField(fields, 0, "Адрес сервера:", host);
@@ -90,14 +112,19 @@ public final class NetworkApplication extends Application {
         return panel(fields, new HBox(8, startClient, stopClient), clientLog);
     }
 
-    /** Собирает поля, кнопки и журнал в общую панель. */
+    /** Собирает поля, кнопки и журнал в общую панель.
+     * @param fields сетка полей
+     * @param buttons кнопки управления
+     * @param log область журнала
+     * @return собранная панель */
     private static VBox panel(GridPane fields, HBox buttons, TextArea log) {
         VBox panel = new VBox(10, fields, buttons, log);
         panel.setPadding(new Insets(12));
         return panel;
     }
 
-    /** Создаёт сетку для полей ввода параметров. */
+    /** Создаёт сетку для полей ввода параметров.
+     * @return пустая сетка */
     private static GridPane fields() {
         GridPane grid = new GridPane();
         grid.setHgap(10);
@@ -105,7 +132,11 @@ public final class NetworkApplication extends Application {
         return grid;
     }
 
-    /** Добавляет строку с подписью и полем ввода. */
+    /** Добавляет строку с подписью и полем ввода.
+     * @param grid сетка полей
+     * @param row номер строки
+     * @param caption подпись
+     * @param input поле ввода */
     private static void addField(GridPane grid, int row, String caption, TextField input) {
         grid.add(new Label(caption), 0, row);
         grid.add(input, 1, row);
@@ -129,7 +160,9 @@ public final class NetworkApplication extends Application {
         }
     }
 
-    /** Получает пакеты и после остановки восстанавливает состояние кнопок. */
+    /** Получает пакеты и после остановки восстанавливает состояние кнопок.
+     * @param current объект приёмника
+     * @param port выбранный порт */
     private void runServer(Server current, int port) {
         try {
             current.receive(port, logger(serverLog));
@@ -175,7 +208,13 @@ public final class NetworkApplication extends Application {
         }
     }
 
-    /** Выполняет передачу и возвращает элементы управления в исходное состояние. */
+    /** Выполняет передачу и возвращает элементы управления в исходное состояние.
+     * @param current объект отправителя
+     * @param address адрес получателя
+     * @param port порт назначения
+     * @param packetSize размер пакета
+     * @param packetCount число пакетов
+     * @param packetsPerSecond частота передачи */
     private void runClient(Client current, String address, int port, int packetSize,
                            int packetCount, int packetsPerSecond) {
         try {
@@ -199,7 +238,13 @@ public final class NetworkApplication extends Application {
         }
     }
 
-    /** Разбирает целое значение и проверяет допустимый диапазон. */
+    /** Разбирает целое значение и проверяет допустимый диапазон.
+     * @param field поле ввода
+     * @param name название параметра
+     * @param min нижняя граница
+     * @param max верхняя граница
+     * @return проверенное значение
+     * @throws IllegalArgumentException если значение недопустимо */
     private static int number(TextField field, String name, int min, int max) {
         try {
             int value = Integer.parseInt(field.getText().trim());
@@ -210,7 +255,9 @@ public final class NetworkApplication extends Application {
         throw new IllegalArgumentException(name + ": введите целое число от " + min + " до " + max + ".");
     }
 
-    /** Создаёт обработчик сообщений для окна и журнала Log4j. */
+    /** Создаёт обработчик сообщений для окна и журнала Log4j.
+     * @param area поле отображения сообщений
+     * @return обработчик сообщения */
     private Consumer<String> logger(TextArea area) {
         return message -> {
             LOG.info("{}", message);
@@ -218,13 +265,17 @@ public final class NetworkApplication extends Application {
         };
     }
 
-    /** Записывает исключение и показывает краткую причину в журнале вкладки. */
+    /** Записывает исключение и показывает краткую причину в журнале вкладки.
+     * @param area поле журнала
+     * @param context название операции
+     * @param ex возникшее исключение */
     private void logError(TextArea area, String context, Exception ex) {
         LOG.error(context, ex);
         Platform.runLater(() -> area.appendText(context + ": " + ex.getMessage() + "\n"));
     }
 
-    /** Показывает ошибку параметров и фиксирует её в журнале. */
+    /** Показывает ошибку параметров и фиксирует её в журнале.
+     * @param message текст ошибки */
     private void showError(String message) {
         LOG.warn("Ошибка ввода: {}", message);
         Alert alert = new Alert(Alert.AlertType.ERROR);
@@ -242,7 +293,8 @@ public final class NetworkApplication extends Application {
         LOG.info("Приложение завершено");
     }
 
-    /** Запускает JavaFX-приложение. */
+    /** Запускает JavaFX-приложение.
+     * @param args аргументы командной строки */
     public static void main(String[] args) {
         launch(args);
     }
