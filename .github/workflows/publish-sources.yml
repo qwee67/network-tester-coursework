@@ -1,0 +1,26 @@
+name: Make sources browsable
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-sources.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract project files and publish them
+        run: |
+          unzip -n network-tester-source.zip -d .
+          test -f src/main/java/Server.java
+          test -f gradle/wrapper/gradle-wrapper.jar
+          chmod +x gradlew
+          git add src gradle gradlew gradlew.bat build.gradle settings.gradle
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Разместить исходный код в папках проекта'
+            git push origin HEAD:main
+          fi
