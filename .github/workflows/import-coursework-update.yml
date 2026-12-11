@@ -1,0 +1,22 @@
+name: Import updated coursework
+on:
+  push:
+    paths: ['.github/workflows/import-coursework-update.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply source update
+        run: |
+          unzip -o network-tester-coursework-update.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          rm -f network-tester-source.zip
+          zip -qr network-tester-source.zip src gradle gradlew gradlew.bat build.gradle settings.gradle
+          git add src build.gradle settings.gradle network-tester-source.zip
+          git rm network-tester-coursework-update.zip
+          git commit -m 'Update source code from coursework report'
+          git push
