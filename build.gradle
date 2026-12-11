@@ -1,0 +1,40 @@
+plugins {
+    id 'application'
+}
+
+group = 'ru.course'
+version = '1.0'
+repositories { mavenCentral() }
+
+application { mainClass = 'Launcher' }
+
+def systemName = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+def platform = systemName.contains('win') ? 'win' : systemName.contains('mac') ? 'mac' : 'linux'
+
+dependencies {
+    for (module in ['base', 'graphics', 'controls']) {
+        implementation "org.openjfx:javafx-${module}:16:${platform}"
+    }
+    implementation 'org.apache.logging.log4j:log4j-api:2.25.6'
+    runtimeOnly 'org.apache.logging.log4j:log4j-core:2.25.6'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 16
+}
+test { useJUnitPlatform() }
+javadoc {
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+}
+jar {
+    manifest { attributes 'Main-Class': application.mainClass.get(), 'Multi-Release': 'true' }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from { configurations.runtimeClasspath.collect { zipTree(it) } }
+    exclude 'module-info.class', 'META-INF/versions/*/module-info.class',
+            'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA'
+}
